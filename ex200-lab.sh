@@ -58,7 +58,20 @@ verify_dvd() {
     die "No .treeinfo in $ISO (Boot ISO is not enough)"
   fi
   local ver
-  ver=$(awk -F= '/^version=/{gsub(/ /,"",$2); print $2; exit}' "$tmp")
+  if ! ver=$(python3 - "$tmp" "$SCRIPT_DIR" <<'PY'
+import configparser, pathlib, sys
+sys.path.insert(0, sys.argv[2])
+from lab import inspect_treeinfo
+text = pathlib.Path(sys.argv[1]).read_text()
+inspect_treeinfo(text, "10")
+cfg = configparser.ConfigParser(interpolation=None)
+cfg.read_string(text)
+print(cfg["general"]["version"].strip())
+PY
+  ); then
+    rm -f -- "$tmp"
+    die "Expected a RHEL 10 full DVD (BaseOS+AppStream); check $ISO"
+  fi
   rm -f -- "$tmp"
   case "$ver" in
     10.*) ;;

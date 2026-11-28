@@ -10,7 +10,13 @@ if [[ ! -f ${DVD}/.treeinfo ]]; then
   echo "Mount a RHEL 10 full DVD at ${DVD} (not a Boot ISO)" >&2
   exit 1
 fi
-rel=$(awk -F= '/^version=/{print $2; exit}' "${DVD}/.treeinfo")
+rel=$(python3 - "${DVD}/.treeinfo" <<'PY'
+import configparser, sys
+c = configparser.ConfigParser(interpolation=None)
+c.read(sys.argv[1])
+print(c["general"]["version"].strip())
+PY
+)
 case "${rel}" in
   10.*) ;;
   *) echo "Expected RHEL 10 treeinfo, got: ${rel}" >&2; exit 1 ;;

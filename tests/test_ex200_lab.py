@@ -2,6 +2,7 @@
 import os
 import pathlib
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -55,6 +56,17 @@ esac
         result, created = self.run_lab()
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertEqual(created, [])
+
+    def test_productmd_treeinfo_version_with_spaces(self):
+        sys.path.insert(0, str(ROOT))
+        from lab import inspect_treeinfo
+
+        inspect_treeinfo(
+            "[general]\nfamily = Red Hat Enterprise Linux\nversion = 10.2\n"
+            "variants = AppStream,BaseOS\n[variant-AppStream]\nrepository = AppStream\n"
+            "[variant-BaseOS]\nrepository = BaseOS\n",
+            "10",
+        )
 
     def test_dry_run_up_prints_two_installs_without_writes(self):
         result, created = self.run_lab("--dry-run", "up")
